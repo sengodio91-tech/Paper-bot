@@ -41,7 +41,7 @@ if(entry)s+=`<path stroke="var(--a)" stroke-dasharray="4" d="M0 ${Y(entry)}H340"
 const R=[];
 const W={SOL:['◎','#8f72ff','Ο όγκος είναι 6× πάνω από τον μέσο.','Αληθινοί αγοραστές. Long.'],BTC:['₿','#f7931a','Λεπτό order book, μεγάλο spread.','Δεν αξίζει.'],ETH:['Ξ','#627eea','Η τάση κρατάει, τα fees βγαίνουν.','Μικρή θέση, κοντό stop. Long.']};
 for(const[c,col]of[['ARB','#2b4a78'],['SHIB','#c8402c'],['HBAR','#000'],['ANKR','#3f6ad8'],['VET','#5b45d6'],['ARPA','#3b5bdb'],['RLC','#c9a100'],['RENDER','#c92a2a'],['NKN','#345'],['FET','#1d2d50'],['POND','#4a3b8f'],['SUI','#2f8fe0'],['DOT','#e6007a'],['ATOM','#2e3148']]){const ok=R.length%2;W[c]=[c[0],col,ok?'Ο όγκος ανεβαίνει με την τάση.':'Αδύναμη κίνηση, λίγοι αγοραστές.',ok?'Μικρή θέση. Long.':'Δεν αξίζει.'];R.push(ok?{c,y:[1,1,1,0,1,1,1,1],p:1.8}:{c,y:[0,0,1,0,0,1,0,0]})}
-const F=[];
+document.querySelector('header').insertAdjacentHTML('afterend','<section><small>'+R.map(x=>x.c).join(' · ')+'</small></section>');const F=[];
 setInterval(()=>{const c=$('hub').textContent;if(!W[c])return;const v=N.map((_,i)=>$('s'+i).textContent);
 if(!F.length||F.at(-1).c!==c){F.push({c});if(F.length>3)F.shift()}
  document.querySelector('header').insertAdjacentHTML('afterend','<section><small>'+R.map(x=>x.c).join(' · ')+'</small></section>');if(v.every(x=>x!=='·'))F.at(-1).y=v.filter(x=>x==='✓').length;
