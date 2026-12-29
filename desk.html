@@ -23,7 +23,10 @@ li{display:flex;justify-content:space-between;padding:4px 0;list-style:none}ul{p
 <section><div class="row"><div id="v">WAIT</div><div style="text-align:right"><div id="pl" style="font-size:24px;font-weight:800">$0.00</div><small id="why">Περιμένει ευκαιρία</small></div></div><div id="bars"></div></section>
 <section><h2 id="coin">SOL, κεριά 15 λεπτών</h2><svg id="ch" viewBox="0 0 340 130"></svg></section>
 <section><h2>Συναλλαγές</h2><ul id="log"><li><small>Καμία ακόμα</small></li></ul></section>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script> <script>
+(()=>{const D=[['BTC',40,7.9,'₿','#f7931a'],['ETH',25,6.8,'Ξ','#627eea'],['OIL',20,6.7,'●','#555'],['NVDA',10,6.0,'N','#76b900'],['XRP',20,5.7,'✕','#346aa9'],['HYPE',10,4.8,'H','#1fa88a'],['ZEC',10,3.4,'Z','#c99a1e']];
+document.querySelector('.top').insertAdjacentHTML('afterend','<section><div class="row"><h2>What it sees</h2><small>score</small></div>'+D.map(([n,x,s,ic,c],i)=>{const hot=!i,down=s<4;return `<div style="display:grid;grid-template-columns:20px 44px 28px 1fr 1fr 28px;gap:6px;align-items:center;padding:6px 4px;border-radius:8px;background:${hot?'#4a2b35':'none'}"><b style="background:${c};border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;font-size:12px">${ic}</b><b style="color:${hot?'#ff8a5c':'inherit'}">${n}</b><small>${x}×</small><svg viewBox="0 0 60 16"><path fill="none" stroke="var(--${down?'r':'g'})" stroke-width="1.5" d="${down?'M0 6Q8 0 18 7T36 9T60 14':'M0 11Q10 16 20 9T40 9T60 3'}"/></svg><div style="height:7px;border-radius:4px;background:var(--l)"><div style="width:${s*10}%;height:100%;border-radius:4px;background:${hot?'#ff8a5c':'#a89088'}"></div></div><b style="text-align:right">${s.toFixed(1)}</b></div>`}).join('')+'</section>')})();
+</script>
 <script>
 const $=i=>document.getElementById(i),N=['Scanner','Tide','Skeptic','Sizer','Trader','Risk','Diary','Fee'];
 const P=N.map((_,i)=>{const a=i/8*6.283-1.571;return[170+112*Math.cos(a),145+112*Math.sin(a)]});
