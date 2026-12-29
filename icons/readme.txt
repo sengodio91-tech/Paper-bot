@@ -1,4 +1,4 @@
-Arb.png
+ARB.png
 SHIB.png
 HBAR.png
 ANKR.png
