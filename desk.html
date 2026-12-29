@@ -44,7 +44,7 @@ for(const[c,col]of[['ARB','#2b4a78'],['SHIB','#c8402c'],['HBAR','#000'],['ANKR',
 document.querySelector('header').insertAdjacentHTML('afterend','<section><small>'+R.map(x=>x.c).join(' · ')+'</small></section>');const F=[];
 setInterval(()=>{const c=$('hub').textContent;if(!W[c])return;const v=N.map((_,i)=>$('s'+i).textContent);
 if(!F.length||F.at(-1).c!==c){F.push({c});if(F.length>3)F.shift()}
- document.querySelector('header').insertAdjacentHTML('afterend','<section><small>'+R.map(x=>x.c).join(' · ')+'</small></section>');if(v.every(x=>x!=='·'))F.at(-1).y=v.filter(x=>x==='✓').length;
+ if(v.every(x=>x!=='·'))F.at(-1).y=v.filter(x=>x==='✓').length;
 $('think').innerHTML=F.map((e,i)=>{const[ic,col,a,b]=W[e.c],age=F.length-1-i,done=e.y!==undefined;
 return `<div class="th${age?'':' now'}" style="opacity:${[1,.6,.3][age]}"><i style="background:${col}">${ic}<img src="icons/${e.c}.png" alt="" onerror="if(this.src.includes('ARB'))this.src='icons/Arb.png';else this.remove()"></i><div>${a}<br><span style="color:var(--${!done?'m':e.y>=6?'g':'r'})">${done?b:'Ψηφίζουν…'}</span></div></div>`}).join('')},300);
 let bal=60,r=0,t=0,first=true;chart();
