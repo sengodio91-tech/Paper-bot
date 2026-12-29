@@ -119,4 +119,18 @@ leg.forEach(([c,j],n)=>{const d=V().subVectors(q[n+1],q[n]),l=d.length();c.posit
 c.scale.y=l;c.quaternion.setFromUnitVectors(up,d.normalize());j.position.copy(q[n])})});
 body.position.z=30+(calm?0:Math.sin(ms/600)*2);body.rotation.x=-.35;R.render(S,C);requestAnimationFrame(draw)})(0);
 }catch(e){}
-</script></html>
+</script> <style>
+.top>section:first-child{width:58%}
+#side{flex:1;min-width:0;position:relative;margin-top:10px}
+#side>div{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px}
+#side section{flex:1;min-height:0;overflow:auto;margin:0;padding:6px 5px}
+#side h2{font-size:11px;margin:0}
+#sees>div:not(.row){grid-template-columns:14px 44px 1fr 18px!important;gap:3px!important;padding:2px!important;font-size:10px}
+#sees>div:not(.row)>small,#sees svg{display:none}
+#sees>div:not(.row)>b:first-child{width:14px!important;height:14px!important;line-height:14px!important;font-size:9px!important}
+</style>
+<script>
+(()=>{const t=document.querySelector('.top'),s=t.nextElementSibling,f=t.querySelector('.free'),c=document.createElement('div');
+c.id='side';s.id='sees';c.innerHTML='<div></div>';c.firstChild.append(f,s);t.append(c);
+dispatchEvent(new Event('resize'))})();
+</script> </html>
