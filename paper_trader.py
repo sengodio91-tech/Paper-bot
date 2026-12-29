@@ -4,7 +4,7 @@
 import csv, json, os, sys, time, urllib.request
 from datetime import datetime, timezone
 
-COINS = ["BTC","ETH","SOL","XRP","ZEC","HYPE","DOGE","SUI","PUMP","xyz:NVDA","xyz:CL"]
+COINS = ["XRP","ZEC","HYPE","DOGE","SUI","PUMP","xyz:CL","ARB","kSHIB","HBAR","RENDER","FET","DOT","ATOM"]
 START, LEVERAGE, MARGIN = 60.0, 5, 0.20       # 5x με 20%: το stop κοστίζει ~2% του κεφαλαίου
 STOP, TARGET, DAY_LIMIT = 0.02, 0.04, 0.06
 COST = 0.001                                  # υπόθεση: προμήθειες + slippage, άνοιγμα και κλείσιμο
