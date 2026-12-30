@@ -1,4 +1,4 @@
-<!doctype html><html lang="el"><meta charset="utf-8"><title>Paper Desk</title>
+no<!doctype html><html lang="el"><meta charset="utf-8"><title>Paper Desk</title>
 <meta name="claude:search" content="Σχέδιο ταμπλό για paper trading bot με επτά agents που ψηφίζουν. Δείχνει υπόλοιπο, ψηφοφορία, απόφαση και γράφημα με δοκιμαστικά δεδομένα. Trading desk dashboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
@@ -133,4 +133,43 @@ body.position.z=30+(calm?0:Math.sin(ms/600)*2);body.rotation.x=-.35;R.render(S,C
 (()=>{const t=document.querySelector('.top'),s=t.nextElementSibling,f=t.querySelector('.free'),c=document.createElement('div');
 c.id='side';s.id='sees';c.innerHTML='<div></div>';c.firstChild.append(f,s);t.append(c);
 dispatchEvent(new Event('resize'))})();
-</script> </html>araxni_prosthiki.txt
+</script> </html>
+<script>
+/* Πραγματικά δεδομένα στη σελίδα με την αράχνη */
+(()=>{
+const last=setInterval(()=>{},1e6);for(let i=1;i<=last;i++)clearInterval(i); // σταματά την ψεύτικη προσομοίωση
+const RAW='https://raw.githubusercontent.com/sengodio91-tech/Paper-bot/main/',$=i=>document.getElementById(i);
+const sg=(v,d=2)=>(v>=0?'+':'')+v.toFixed(d),col=ok=>ok?'var(--g)':'var(--r)';
+const head=document.querySelector('header'),sub=head.querySelector('small'),list=head.nextElementSibling;
+list.style.display='none';
+const get=f=>fetch(RAW+f+'?t='+Date.now(),{cache:'no-store'});
+const clear=()=>{sub.textContent='Φόρτωση πραγματικών δεδομένων…';$('bal').textContent='…';$('think').innerHTML='';$('ch').innerHTML='';$('log').innerHTML='';$('sees').innerHTML='';$('hub').textContent=''};
+async function chart(coin,entry){const n=Date.now(),r=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({type:'candleSnapshot',req:{coin,interval:'15m',startTime:n-48*9e5,endTime:n}})}),k=await r.json();
+const all=k.flatMap(c=>[+c.h,+c.l]).concat(entry||[]),lo=Math.min(...all),hi=Math.max(...all),Y=v=>125-(v-lo)/(hi-lo||1)*120,w=340/k.length;
+$('ch').innerHTML=k.map((c,i)=>{const x=i*w+w/2,f=col(+c.c>=+c.o);return `<path stroke="${f}" d="M${x} ${Y(+c.h)}V${Y(+c.l)}"/><path stroke="${f}" stroke-width="${w*.7}" d="M${x} ${Y(+c.o)}V${Y(+c.c)+.5}"/>`}).join('')+(entry?`<path stroke="var(--a)" stroke-dasharray="4" d="M0 ${Y(entry)}H340"/>`:'');
+return +k.at(-1).c}
+async function load(){try{
+const res=await get('state.json');if(!res.ok)throw new Error(res.status);
+const s=await res.json(),p=s.pos,i=s.info;
+$('bal').textContent='$'+s.balance.toFixed(2);
+if(!i){sub.textContent='Περιμένει run με τον νέο paper_trader.py';return}
+sub.textContent='Εικονικά λεφτά. Έλεγχος: '+new Date(i.time).toLocaleTimeString('el-GR');
+const coin=p?p.coin:i.coin;$('hub').textContent=coin||'';
+const votes=[!!i.coin,!!i.tide,!!i.skeptic,true,!!p,!i.halted,true,true];
+const bars=$('bars').children;
+votes.forEach((ok,n)=>{$('s'+n).textContent=ok?'✓':'✕';$('e'+n).style.stroke=$('n'+n).style.stroke=bars[n].style.background=col(ok)});
+$('v').textContent=p?(p.side>0?'LONG':'SHORT'):'WAIT';
+$('why').textContent=p?'Ανοιχτή θέση '+p.coin:i.halted?'Παύση, ημερήσιο όριο':'Καμία θέση';
+$('walker').classList.toggle('walk',!!p);
+$('think').innerHTML=(i.coin?[`${i.coin} ${sg(i.move*100)}%`,i.tide?'Με την τάση':'Κόντρα στην τάση',i.skeptic?'Δεκτή κίνηση':'Αδύναμη ή υπερβολική',`Θέση $${i.size.toFixed(2)}`]:['Χωρίς δεδομένα']).map(t=>`<div class="th">${t}</div>`).join('');
+$('sees').innerHTML='<div class="row"><h2>Κίνηση %</h2></div>'+Object.entries(i.scores).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).map(([c,m])=>`<div style="display:grid"><b style="background:${col(m>=0)}"> </b><b>${c}</b><div style="height:7px;background:var(--l)"><div style="height:100%;width:${Math.min(Math.abs(m)*2500,100)}%;background:${col(m>=0)}"></div></div><b>${sg(m*100,1)}</b></div>`).join('');
+const j=await get('journal.csv'),t=j.ok?(await j.text()).trim().split(/\r?\n/).slice(1).reverse():[];
+$('log').innerHTML=t.length?t.slice(0,8).map(l=>{const a=l.split(',');return `<li><span>${a[1]} ${a[2]}</span><span style="color:${col(+a[5]>=0)}">${sg(+a[5])}$</span></li>`}).join(''):'<li><small>Καμία ακόμα</small></li>';
+if(coin){$('coin').textContent=coin+', κεριά 15 λεπτών';const now=await chart(coin,p&&p.entry);
+const v=p?p.size*(p.side*(now/p.entry-1)-.001):0;$('pl').textContent=sg(v)+'$';$('pl').style.color=p?col(v>=0):'var(--t)'}
+}catch(e){sub.textContent='Δεν φορτώθηκαν δεδομένα, ξαναδοκιμάζω'}}
+clear();load();setInterval(load,60000);
+})();
+</script>
+
