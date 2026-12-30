@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Paper trading με πραγματικές τιμές Hyperliquid. Δεν συνδέει πορτοφόλι και δεν στέλνει εντολές.
-Εκτέλεση: python3 paper_trader.py   (Ctrl+C για διακοπή, συνεχίζει από εκεί που έμεινε)"""
+"""Paper trading με πραγματικές τιμές Hyperliquid. Δεν συνδέει πορτοφόλι και δεν στέλνει εντολές."""
 import csv, json, os, sys, time, urllib.request
 from datetime import datetime, timezone
 
 COINS = ["XRP","ZEC","HYPE","DOGE","SUI","PUMP","xyz:CL","ARB","kSHIB","HBAR","RENDER","FET","DOT","ATOM"]
 START, LEVERAGE, MARGIN = 60.0, 5, 0.20       # 5x με 20%: το stop κοστίζει ~2% του κεφαλαίου
 STOP, TARGET, DAY_LIMIT = 0.02, 0.04, 0.06
-COST = 0.001                                  # υπόθεση: προμήθειες + slippage, άνοιγμα και κλείσιμο
+COST = 0.001                                  # υπόθεση: προμήθειες + slippage
 STATE, JOURNAL = "state.json", "journal.csv"
 
 def candles(coin, interval, start_ms):
@@ -19,27 +18,29 @@ def candles(coin, interval, start_ms):
         return json.load(r)
 
 def scanner():
-    best = None
+    best, scores = None, {}
     for coin in COINS:
         try:
             now = time.time()*1000
             c = [float(k["c"]) for k in candles(coin, "15m", now - 60*900_000) if k["T"] < now]
             if len(c) < 40: continue
             m = c[-1]/c[-8] - 1
+            scores[coin] = m
             if not best or abs(m) > abs(best[1]): best = (coin, m, c)
         except Exception as e:
             print(f"  Scanner: {coin} χωρίς δεδομένα ({e})")
-    return best
+    return best, scores
 
 def decide():
-    found = scanner()
-    if not found: return None
+    found, scores = scanner()
+    info = {"time":datetime.now(timezone.utc).isoformat(timespec="seconds"),"scores":scores}
+    if not found: return None, info
     coin, m, c = found
     side = 1 if m > 0 else -1
     tide = side*(c[-1] - sum(c[-40:])/40) > 0      # Tide: με την τάση
     skeptic = 0.005 < abs(m) < 0.04                # Skeptic: ούτε αδύναμη ούτε υπερβολική
-    print(f"  Scanner: {coin} {m:+.2%} | Tide: {'ναι' if tide else 'όχι'} | Skeptic: {'ναι' if skeptic else 'όχι'}")
-    return (coin, side, c[-1]) if tide and skeptic else None
+    info.update(coin=coin, move=m, side=side, tide=tide, skeptic=skeptic)
+    return ((coin, side) if tide and skeptic else None), info
 
 def diary(*row):
     new = not os.path.exists(JOURNAL)
@@ -72,16 +73,15 @@ def step(s):
     if s["day"] != today: s["day"], s["day_start"] = today, s["balance"]
     if s["pos"]: check_exit(s)
     halted = s["balance"] <= s["day_start"]*(1-DAY_LIMIT)
-    if halted: print("  Risk: ημερήσιο όριο -6%, παύση ως αύριο (UTC)")
-    elif not s["pos"]:
-        d = decide()
-        if d:
-            coin, side, _ = d
-            price = float(candles(coin, "1m", time.time()*1000 - 600_000)[-1]["c"])  # τρέχουσα τιμή
-            size = s["balance"]*MARGIN*LEVERAGE
-            s["pos"] = {"coin":coin,"side":side,"entry":price,"size":size,
-                        "checked":(int(time.time()//60)+1)*60000}
-            print(f"  Trader: εικονικό {'LONG' if side>0 else 'SHORT'} {coin} @ {price}")
+    d, info = decide()
+    info.update(halted=halted, size=s["balance"]*MARGIN*LEVERAGE)
+    s["info"] = info
+    if d and not halted and not s["pos"]:
+        coin, side = d
+        price = float(candles(coin, "1m", time.time()*1000 - 600_000)[-1]["c"])
+        s["pos"] = {"coin":coin,"side":side,"entry":price,"size":info["size"],
+                    "checked":(int(time.time()//60)+1)*60000}
+        print(f"  Trader: εικονικό {'LONG' if side>0 else 'SHORT'} {coin} @ {price}")
     print(f"  Υπόλοιπο: {s['balance']:.2f}$ | θέση: {s['pos']['coin'] if s['pos'] else '-'}")
 
 def main():
