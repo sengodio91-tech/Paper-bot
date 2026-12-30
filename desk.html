@@ -313,7 +313,7 @@ setInterval(()=>{
   if(coin) draw();
 },1000);
 })();
-<script>
+</script><script>
 (()=>{
 const $=i=>document.getElementById(i), old=$('ch').parentNode, row=$('v').parentNode;
 if($('lcCoin')) $('lcCoin').parentNode.style.display='none';
@@ -392,6 +392,8 @@ function draw(){
 state(); setInterval(state,60000); setInterval(draw,1000);
 setInterval(()=>{n++;draw()},8000);
 sec.onclick=()=>{n++;draw()};
+ sec.nextElementSibling.style.display='none';
+V.style.cssText+=';font-size:30px;font-weight:900;border-radius:12px;padding:8px 0;width:140px;text-align:center';
 })();
 </script>
 
