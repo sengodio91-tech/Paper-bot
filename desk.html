@@ -262,5 +262,56 @@ tick();setInterval(tick,5000)})();
   sel.onchange = draw;
   tick();
 })();
+</script><script>
+(()=>{
+const $=i=>document.getElementById(i), old=$('ch').parentNode, sec=document.createElement('section');
+if($('lcCoin')) $('lcCoin').parentNode.style.display='none';
+sec.innerHTML='<h2></h2><svg viewBox="0 0 340 130"></svg>';
+old.after(sec); old.style.display='none';
+const title=sec.querySelector('h2'), svg=sec.querySelector('svg');
+let coin='', ws, cs=new Map();
+
+function add(t,p){
+  const s=Math.floor(t/1000), k=cs.get(s);
+  if(!k) cs.set(s,[p,p,p,p]);
+  else { k[1]=Math.max(k[1],p); k[2]=Math.min(k[2],p); k[3]=p; }
+}
+function connect(){
+  const c=coin, w=ws=new WebSocket('wss://api.hyperliquid.xyz/ws');
+  w.onopen=()=>w.send(JSON.stringify({method:'subscribe',subscription:{type:'trades',coin:c}}));
+  w.onmessage=e=>{
+    const m=JSON.parse(e.data);
+    if(w===ws && m.channel==='trades') m.data.forEach(t=>add(t.time,+t.px));
+  };
+  w.onclose=()=>{ if(w===ws) setTimeout(()=>{ if(w===ws) connect(); },2000); };
+}
+function draw(){
+  const from=Math.floor(Date.now()/1000)-59;
+  const older=[...cs.keys()].filter(s=>s<from).sort((a,b)=>a-b);
+  const last=older.pop(); older.forEach(s=>cs.delete(s));
+  let prev=last===undefined?null:cs.get(last)[3];
+  const a=[];
+  for(let s=from;s<from+60;s++){
+    const k=cs.get(s);
+    if(k){ a.push(k); prev=k[3]; }
+    else a.push(prev===null?null:[prev,prev,prev,prev]);
+  }
+  const v=a.filter(Boolean);
+  title.textContent=coin+', κεριά 1 δευτ.'+(v.length?' · '+prev:' · περιμένει συναλλαγή');
+  if(!v.length){ svg.innerHTML=''; return; }
+  const lo=Math.min(...v.map(k=>k[2])), hi=Math.max(...v.map(k=>k[1]));
+  const Y=p=>hi===lo?65:125-(p-lo)/(hi-lo)*120, w=340/60;
+  svg.innerHTML=a.map((k,i)=>{
+    if(!k) return '';
+    const [o,h,l,c]=k, x=i*w+w/2, f=c>=o?'var(--g)':'var(--r)';
+    return `<path stroke="${f}" d="M${x} ${Y(h)}V${Y(l)}"/><path stroke="${f}" stroke-width="${w*.7}" d="M${x} ${Y(o)}V${Y(c)+.8}"/>`;
+  }).join('');
+}
+setInterval(()=>{
+  const c=$('hub').textContent;
+  if(c && c!==coin){ coin=c; cs=new Map(); if(ws) ws.close(); connect(); }
+  if(coin) draw();
+},1000);
+})();
 </script>
 
