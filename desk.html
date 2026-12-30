@@ -313,5 +313,85 @@ setInterval(()=>{
   if(coin) draw();
 },1000);
 })();
+<script>
+(()=>{
+const $=i=>document.getElementById(i), old=$('ch').parentNode, row=$('v').parentNode;
+if($('lcCoin')) $('lcCoin').parentNode.style.display='none';
+
+const box=row.cloneNode(true);
+box.querySelectorAll('[id]').forEach(e=>{e.dataset.k=e.id;e.removeAttribute('id')});
+row.style.display='none'; row.before(box);
+const q=k=>box.querySelector(`[data-k="${k}"]`), V=q('v'), PL=q('pl'), WHY=q('why');
+
+const sec=document.createElement('section');
+sec.innerHTML='<h2>Φόρτωση…</h2><svg viewBox="0 0 340 130"></svg>';
+old.after(sec); old.style.display='none';
+const title=sec.querySelector('h2'), svg=sec.querySelector('svg');
+
+let coins=[], n=0, pos=null, info=null, ws;
+const data={}, last={};
+
+function add(c,t,p){
+  const s=Math.floor(t/1000), m=data[c]||(data[c]=new Map()), k=m.get(s);
+  if(!k) m.set(s,[p,p,p,p]);
+  else { k[1]=Math.max(k[1],p); k[2]=Math.min(k[2],p); k[3]=p; }
+  last[c]=p;
+}
+const sub=c=>ws.send(JSON.stringify({method:'subscribe',subscription:{type:'trades',coin:c}}));
+function connect(){
+  ws=new WebSocket('wss://api.hyperliquid.xyz/ws');
+  ws.onopen=()=>coins.forEach(sub);
+  ws.onmessage=e=>{const m=JSON.parse(e.data); if(m.channel==='trades') m.data.forEach(t=>add(t.coin,t.time,+t.px))};
+  ws.onclose=()=>setTimeout(connect,2000);
+}
+setInterval(()=>{if(ws&&ws.readyState===1) ws.send('{"method":"ping"}')},30000);
+
+async function state(){try{
+  const s=await(await fetch('https://raw.githubusercontent.com/sengodio91-tech/Paper-bot/main/state.json?t='+Date.now(),{cache:'no-store'})).json();
+  pos=s.pos; info=s.info;
+  const fresh=[...new Set([...Object.keys(info?.scores||{}),...(pos?[pos.coin]:[])])].filter(c=>!coins.includes(c));
+  coins.push(...fresh);
+  if(ws&&ws.readyState===1) fresh.forEach(sub);
+  if(!ws&&coins.length) connect();
+}catch(e){}}
+
+function draw(){
+  const c=coins[n%coins.length]; if(!c) return;
+  const m=data[c]||new Map(), from=Math.floor(Date.now()/1000)-59;
+  let prev=null;
+  [...m.keys()].sort((a,b)=>a-b).filter(s=>s<from).forEach(s=>{prev=m.get(s)[3];m.delete(s)});
+  if(prev!==null) m.set(from-1,[prev,prev,prev,prev]);
+  const a=[];
+  for(let s=from;s<from+60;s++){
+    const k=m.get(s);
+    if(k) prev=k[3];
+    a.push(k||(prev===null?null:[prev,prev,prev,prev]));
+  }
+
+  const p=pos&&pos.coin===c?pos:null, now=last[c], mv=info?.scores?.[c];
+  V.textContent=p?(p.side>0?'LONG':'SHORT'):'WAIT';
+  V.style.background=p?(p.side>0?'var(--g)':'var(--r)'):'var(--l)';
+  V.style.color=p?'#14102a':'var(--t)';
+  const g=p&&now?p.size*(p.side*(now/p.entry-1)-.001):0;
+  PL.textContent=(g>=0?'+':'')+g.toFixed(2)+'$';
+  PL.style.color=p?(g>=0?'var(--g)':'var(--r)'):'var(--t)';
+  WHY.textContent=c+(p?' · ανοιχτή θέση':' · χωρίς θέση')+(mv===undefined?'':' · '+(mv*100).toFixed(2)+'%');
+
+  title.textContent=c+', κεριά 1 δευτ. ('+(n%coins.length+1)+'/'+coins.length+')'+(now?' · '+now:' · περιμένει');
+  const v=a.filter(Boolean);
+  if(!v.length){svg.innerHTML='';return}
+  const all=v.flatMap(k=>[k[1],k[2]]).concat(p?[p.entry]:[]);
+  const lo=Math.min(...all), hi=Math.max(...all), Y=x=>hi===lo?65:125-(x-lo)/(hi-lo)*120, w=340/60;
+  svg.innerHTML=a.map((k,i)=>{
+    if(!k) return '';
+    const [o,h,l,cl]=k, x=i*w+w/2, f=cl>=o?'var(--g)':'var(--r)';
+    return `<path stroke="${f}" d="M${x} ${Y(h)}V${Y(l)}"/><path stroke="${f}" stroke-width="${w*.7}" d="M${x} ${Y(o)}V${Y(cl)+.8}"/>`;
+  }).join('')+(p?`<path stroke="var(--a)" stroke-dasharray="4" d="M0 ${Y(p.entry)}H340"/>`:'');
+}
+
+state(); setInterval(state,60000); setInterval(draw,1000);
+setInterval(()=>{n++;draw()},8000);
+sec.onclick=()=>{n++;draw()};
+})();
 </script>
 
