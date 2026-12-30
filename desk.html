@@ -1,4 +1,4 @@
-no<!doctype html><html lang="el"><meta charset="utf-8"><title>Paper Desk</title>
+<!doctype html><html lang="el"><meta charset="utf-8"><title>Paper Desk</title>
 <meta name="claude:search" content="Σχέδιο ταμπλό για paper trading bot με επτά agents που ψηφίζουν. Δείχνει υπόλοιπο, ψηφοφορία, απόφαση και γράφημα με δοκιμαστικά δεδομένα. Trading desk dashboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
@@ -172,4 +172,17 @@ const v=p?p.size*(p.side*(now/p.entry-1)-.001):0;$('pl').textContent=sg(v)+'$';$
 clear();load();setInterval(load,60000);
 })();
 </script>
+<script>
+(()=>{const $=i=>document.getElementById(i);
+setInterval(()=>{const bars=[...$('bars').children],v=bars.map((b,n)=>[$('s'+n).textContent,b.style.background]);
+if(v.some(a=>a[0]==='·'))return;
+const paint=(n,t,c)=>{$('s'+n).textContent=t;$('e'+n).style.stroke=$('n'+n).style.stroke=bars[n].style.background=c};
+v.forEach((a,n)=>{paint(n,'·','var(--l)');setTimeout(()=>paint(n,...a),700*(n+1))})},12000);
+let p,seen=0;
+setInterval(async()=>{try{
+if(Date.now()-seen>60000){seen=Date.now();p=(await(await fetch('https://raw.githubusercontent.com/sengodio91-tech/Paper-bot/main/state.json?t='+seen)).json()).pos}
+if(!p)return;const n=Date.now(),k=await(await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'candleSnapshot',req:{coin:p.coin,interval:'1m',startTime:n-6e5,endTime:n}})})).json(),now=+k.at(-1).c,g=p.size*(p.side*(now/p.entry-1)-.001);
+$('pl').textContent=(g>=0?'+':'')+g.toFixed(2)+'$';$('pl').style.color=g>=0?'var(--g)':'var(--r)';$('why').textContent=p.coin+' τώρα: '+now}catch(e){}},5000)})();
+</script>
+
 
