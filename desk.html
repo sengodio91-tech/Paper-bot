@@ -183,6 +183,15 @@ setInterval(async()=>{try{
 if(Date.now()-seen>60000){seen=Date.now();p=(await(await fetch('https://raw.githubusercontent.com/sengodio91-tech/Paper-bot/main/state.json?t='+seen)).json()).pos}
 if(!p)return;const n=Date.now(),k=await(await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'candleSnapshot',req:{coin:p.coin,interval:'1m',startTime:n-6e5,endTime:n}})})).json(),now=+k.at(-1).c,g=p.size*(p.side*(now/p.entry-1)-.001);
 $('pl').textContent=(g>=0?'+':'')+g.toFixed(2)+'$';$('pl').style.color=g>=0?'var(--g)':'var(--r)';$('why').textContent=p.coin+' τώρα: '+now}catch(e){}},5000)})();
+</script><script>
+(()=>{const box=document.getElementById('think');let d,seen=0;
+setInterval(async()=>{try{
+if(Date.now()-seen>60000){seen=Date.now();d=(await(await fetch('https://raw.githubusercontent.com/sengodio91-tech/Paper-bot/main/state.json?t='+seen)).json()).info}
+if(!d||box.querySelector('i'))return;
+box.innerHTML=Object.entries(d.scores).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(([c,m],n)=>{const ok=d.tide&&d.skeptic&&!d.halted,
+why=n?'Μικρότερη κίνηση.':!d.tide?'Κόντρα στην τάση.':!d.skeptic?'Αδύναμη ή υπερβολική κίνηση.':'Με την τάση, δεκτή κίνηση.',
+say=n?'Δεν εξετάστηκε.':ok?(d.side>0?'Σήμα long.':'Σήμα short.'):'Δεν αξίζει.';
+return `<div class="th${n?'':' now'}" style="opacity:${[1,.6,.3][n]}"><i style="background:${m>=0?'#2f9e6e':'#c94766'}">${c.replace('xyz:','')[0]}<img src="icons/${c}.png" alt="" onerror="this.remove()"></i><div>${c} ${(m*100).toFixed(2)}%. ${why}<br><span style="color:var(--${n?'m':ok?'g':'r'})">${say}</span></div></div>`}).join('')}catch(e){}},1000)})();
 </script>
 
 
