@@ -216,5 +216,51 @@ old.style.display='none';
 el.innerHTML='$'+(s.balance+g).toFixed(2)+'<div style="font-size:12px;font-weight:400;color:var(--m)">κλεισμένα: $'+s.balance.toFixed(2)+'</div>';
 }catch(e){}}
 tick();setInterval(tick,5000)})();
+</script><div style="padding:12px;background:#0b0f17;color:#fff;font-family:monospace">
+  <select id="lcCoin"></select> <b id="lcPrice">…</b>
+  <canvas id="lcChart" style="width:100%;height:220px"></canvas>
+</div>
+<script>
+(() => {
+  const COINS = ['PUMP','HYPE','DOGE']; // βάλε τα δικά σου
+  const data = {}, sel = document.getElementById('lcCoin'),
+        cv = document.getElementById('lcChart');
+  COINS.forEach(c => { data[c] = []; sel.add(new Option(c, c)); });
+
+  const mids = dex => fetch('https://api.hyperliquid.xyz/info', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({type: 'allMids', dex})
+  }).then(r => r.json());
+
+  function draw() {
+    const a = data[sel.value], x = cv.getContext('2d');
+    const w = cv.width = cv.clientWidth, h = cv.height = 220;
+    if (!a.length) { lcPrice.textContent = 'χωρίς δεδομένα'; return; }
+    lcPrice.textContent = a.at(-1);
+    const lo = Math.min(...a), r = Math.max(...a) - lo || 1;
+    x.strokeStyle = a.at(-1) >= a[0] ? '#22c55e' : '#ef4444';
+    x.lineWidth = 2;
+    x.beginPath();
+    a.forEach((v, i) => x.lineTo(
+      i / Math.max(a.length - 1, 1) * w,
+      h - 10 - (v - lo) / r * (h - 20)));
+    x.stroke();
+  }
+
+  async function tick() {
+    try {
+      const dexes = [...new Set(COINS.map(c => c.includes(':') ? c.split(':')[0] : ''))];
+      const m = Object.assign({}, ...await Promise.all(dexes.map(mids)));
+      COINS.forEach(c => {
+        if (m[c]) { data[c].push(+m[c]); if (data[c].length > 300) data[c].shift(); }
+      });
+      draw();
+    } catch (e) { lcPrice.textContent = 'σφάλμα σύνδεσης'; }
+    setTimeout(tick, 1000);
+  }
+  sel.onchange = draw;
+  tick();
+})();
 </script>
 
