@@ -202,5 +202,19 @@ box.innerHTML=[2,1,0].map((age,n)=>{const[c,m]=all[(k+n)%all.length],top=c===d.c
 say=!top?'Όχι η δυνατότερη κίνηση.':ok?(d.side>0?'Σήμα long.':'Σήμα short.'):'Δεν αξίζει.';
 return `<div class="th${age?'':' now'}" style="opacity:${[1,.6,.3][age]}"><i style="background:${m>=0?'#2f9e6e':'#c94766'}">${c.replace('xyz:','')[0]}</i><div>${c}: ${(m*100).toFixed(2)}% στον τελευταίο έλεγχο.<br><span style="color:var(--${top?(ok?'g':'r'):'m'})">${say}</span></div></div>`}).join('')}catch(e){}},3000)})();
 </script>
-
+<script>
+(()=>{const old=document.getElementById('bal'),el=document.createElement('div');
+el.style.cssText='font-size:30px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums';
+old.after(el);
+let s,seen=0;
+async function tick(){try{
+if(!s||Date.now()-seen>60000){const r=await fetch('https://raw.githubusercontent.com/sengodio91-tech/Paper-bot/main/state.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;s=await r.json();seen=Date.now()}
+const p=s.pos;let g=0;
+if(p){const n=Date.now(),k=await(await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'candleSnapshot',req:{coin:p.coin,interval:'1m',startTime:n-6e5,endTime:n}})})).json();
+g=p.size*(p.side*(+k.at(-1).c/p.entry-1)-.001)}
+old.style.display='none';
+el.innerHTML='$'+(s.balance+g).toFixed(2)+'<div style="font-size:12px;font-weight:400;color:var(--m)">κλεισμένα: $'+s.balance.toFixed(2)+'</div>';
+}catch(e){}}
+tick();setInterval(tick,5000)})();
+</script>
 
