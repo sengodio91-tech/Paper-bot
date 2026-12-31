@@ -19,14 +19,14 @@ text{fill:var(--t);font-size:12px;text-anchor:middle}
 const RAW='https://raw.githubusercontent.com/sengodio91-tech/Paper-bot/main/';
 const COINS=["BTC","ETH","SOL","XRP","ZEC","HYPE","DOGE","SUI","PUMP","xyz:NVDA","xyz:CL"];
 const $=id=>document.getElementById(id);
-async function candles(coin){const n=Date.now(),r=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'candleSnapshot',req:{coin,interval:'15m',startTime:n-60*9e5,endTime:n}})});
+async function candles(coin,interval='15m',ms=9e5){const n=Date.now(),r=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'candleSnapshot',req:{coin,interval,startTime:n-60*ms,endTime:n}})});
 if(!r.ok)throw 0;return r.json()}
 function web(v){const N=['Scanner','Tide','Skeptic','Sizer','Trader','Risk','Diary'];let s='<circle class="ping" cx="160" cy="130" r="100" fill="none" stroke="var(--a)"/>';
 N.forEach((n,i)=>{const a=i/7*6.283-1.571,x=160+100*Math.cos(a),y=130+95*Math.sin(a),k=v[i]===true?'--up':v[i]===false?'--dn':'--l';
 s+=`<line x1="160" y1="130" x2="${x}" y2="${y}" stroke="var(${k})"/><circle cx="${x}" cy="${y}" r="15" fill="var(--p)" stroke="var(${k})" stroke-width="4"/><text x="${x}" y="${y+4}">${v[i]===true?'✓':v[i]===false?'✗':'·'}</text><text x="${x}" y="${y+30}">${n}</text>`});
 $('web').innerHTML=s+'<circle cx="160" cy="130" r="22" fill="var(--a)"/>'}
 function chart(c,p){const e=$('c'),w=e.width=e.clientWidth*2,h=e.height=360,x=e.getContext('2d');
-let v=c.flatMap(k=>[+k.h,+k.l]);if(p)v.push(p.entry*(1-p.side*.02),p.entry*(1+p.side*.04));
+const v=c.flatMap(k=>[+k.h,+k.l]);
 const lo=Math.min(...v),hi=Math.max(...v),Y=q=>h-8-(q-lo)/(hi-lo||1)*(h-16),s=w/c.length,col=n=>getComputedStyle(document.body).getPropertyValue(n);
 c.forEach((k,i)=>{x.fillStyle=x.strokeStyle=col(+k.c>=+k.o?'--up':'--dn');const m=i*s+s/2;x.beginPath();x.moveTo(m,Y(k.h));x.lineTo(m,Y(k.l));x.stroke();x.fillRect(m-s*.3,Math.min(Y(k.o),Y(k.c)),s*.6,Math.abs(Y(k.o)-Y(k.c))||1)});
 if(p)[[p.entry,'--m'],[p.entry*(1-p.side*.02),'--dn'],[p.entry*(1+p.side*.04),'--up']].forEach(([q,k])=>{x.strokeStyle=col(k);x.setLineDash([8,8]);x.beginPath();x.moveTo(0,Y(q));x.lineTo(w,Y(q));x.stroke()})}
@@ -39,7 +39,8 @@ web([true,tide,sk,p?true:null,!!p,risk,true]);
 $('why').innerHTML=`<div>Πιο δυνατή κίνηση τώρα: <b>${best.coin}</b> ${(best.m*100).toFixed(2)}%</div><div class="m">${p?'Υπάρχει ανοιχτή θέση, περιμένει stop ή στόχο.':!tide?'Ο Tide λέει όχι: κόντρα στην τάση.':!sk?'Ο Skeptic λέει όχι: πολύ αδύναμη ή υπερβολική.':!risk?'Ο Risk σταμάτησε για σήμερα.':'Πληροί τους κανόνες για την επόμενη εκτέλεση.'}</div>`;
 $('bal').textContent='$'+st.balance.toFixed(2);
 if(p&&cur.coin===p.coin){const live=p.size*p.side*(+cur.k.at(-1).c/p.entry-1);$('pos').innerHTML=`${p.side>0?'LONG':'SHORT'} ${p.coin} από ${p.entry} <b class="${live<0?'dn':'up'}">${live.toFixed(2)}$</b>`}else $('pos').textContent=p?'Ανοιχτή θέση: '+p.coin:'Χωρίς θέση';
-$('sym').textContent=cur.coin+' · 15λεπτα';chart(cur.k,p&&cur.coin===p.coin?p:null);
+const k1=await candles(cur.coin,'1m',6e4);
+$('sym').textContent=cur.coin+' · 1 λεπτό';chart(k1,p&&cur.coin===p.coin?p:null);
 const j=await fetch(RAW+'journal.csv?'+Date.now(),{cache:'no-store'});
 if(j.ok)$('log').innerHTML=(await j.text()).trim().split(/\r?\n/).slice(1).reverse().slice(0,20).map(l=>{const c=l.split(',');return`<div class="${c[5]<0?'dn':'up'}">${c[1]} ${c[2]} ${(+c[5]).toFixed(2)}$ → ${(+c[6]).toFixed(2)}$</div>`}).join('');
 }catch(e){$('pos').textContent='Δεν φορτώθηκαν τα δεδομένα. Ξαναδοκιμάζω σε 1 λεπτό.'}}
