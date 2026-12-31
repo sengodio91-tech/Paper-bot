@@ -6,19 +6,19 @@ from datetime import datetime, timezone
 COINS = ["ARB","kSHIB","HBAR","ANKR","ATH","VET","ARPA","RLC","RENDER","NKN","FET","POND","SUI","DOT","ATOM"]
 BINANCE = ("ANKR","ATH","VET","ARPA","RLC","NKN","POND")
 def coinbase(coin, interval, start_ms):
-g = {"1m":60,"15m":900}[interval]
-a = int(start_ms//1000); b = min(int(time.time()), a+300*g)
-url = f"https://api.exchange.coinbase.com/products/{coin}-USD/candles?granularity={g}&start={a}&end={b}"
-req = urllib.request.Request(url, headers={"User-Agent":"paper-bot"})
-with urllib.request.urlopen(req, timeout=20) as r:
-return [{"t":x[0]*1000,"l":x[1],"h":x[2],"o":x[3],"c":x[4],"T":(x[0]+g)*1000-1} for x in sorted(json.load(r))]
+    g = {"1m":60,"15m":900}[interval]
+    a = int(start_ms//1000); b = min(int(time.time()), a+300*g)
+    url = f"https://api.exchange.coinbase.com/products/{coin}-USD/candles?granularity={g}&start={a}&end={b}"
+    req = urllib.request.Request(url, headers={"User-Agent":"paper-bot"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return [{"t":x[0]*1000,"l":x[1],"h":x[2],"o":x[3],"c":x[4],"T":(x[0]+g)*1000-1} for x in sorted(json.load(r))]
 START, LEVERAGE, MARGIN = 60.0, 5, 0.20       # 5x με 20%: το stop κοστίζει ~2% του κεφαλαίου
 STOP, TARGET, DAY_LIMIT = 0.02, 0.04, 0.06
 COST = 0.001                                  # υπόθεση: προμήθειες + slippage
 STATE, JOURNAL = "state.json", "journal.csv"
 
 def candles(coin, interval, start_ms):
-        if coin in ("ATH","NKN","POND"): return coinbase(coin, interval, start_ms)
+    if coin in ("ATH","NKN","POND"): return coinbase(coin, interval, start_ms)
     if coin in BINANCE:
         url = f"https://data-api.binance.vision/api/v3/klines?symbol={coin}USDT&interval={interval}&startTime={int(start_ms)}&limit=1000"
         with urllib.request.urlopen(url, timeout=20) as r:
