@@ -514,4 +514,16 @@ bl.onclick=()=>{isLine=!isLine;line.applyOptions({visible:isLine});candle.applyO
 mark(); state().then(draw); setInterval(state,60000); setInterval(draw,3000);
 })();
 </script>
+<script>
+(()=>{
+let pause=0;
+document.addEventListener('change',e=>{if(e.isTrusted&&e.target.matches('section select'))pause=Date.now()+60000});
+setInterval(()=>{
+  const s=document.querySelector('section select');
+  if(!s||s.options.length<2||s===document.activeElement&&Date.now()<pause||Date.now()<pause) return;
+  s.selectedIndex=(s.selectedIndex+1)%s.options.length;
+  s.dispatchEvent(new Event('change'));
+},10000);
+})();
+</script>
 
