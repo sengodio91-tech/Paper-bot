@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Paper trading με πραγματικές τιμές Hyperliquid. Δεν συνδέει πορτοφόλι και δεν στέλνει εντολές."""
+"""Paper trading με πραγματικές τιμές Hyperliquid/Binance. Δεν συνδέει πορτοφόλι και δεν στέλνει εντολές."""
 import csv, json, os, sys, time, urllib.request
 from datetime import datetime, timezone
 
 COINS = ["ARB","kSHIB","HBAR","ANKR","ATH","VET","ARPA","RLC","RENDER","NKN","FET","POND","SUI","DOT","ATOM"]
+BINANCE = ("ANKR","ATH","VET","ARPA","RLC","NKN","POND")
 START, LEVERAGE, MARGIN = 60.0, 5, 0.20       # 5x με 20%: το stop κοστίζει ~2% του κεφαλαίου
 STOP, TARGET, DAY_LIMIT = 0.02, 0.04, 0.06
 COST = 0.001                                  # υπόθεση: προμήθειες + slippage
 STATE, JOURNAL = "state.json", "journal.csv"
 
 def candles(coin, interval, start_ms):
-        if coin in ("ANKR","ATH","VET","ARPA","RLC","NKN","POND"):
+    if coin in BINANCE:
         url = f"https://data-api.binance.vision/api/v3/klines?symbol={coin}USDT&interval={interval}&startTime={int(start_ms)}&limit=1000"
         with urllib.request.urlopen(url, timeout=20) as r:
             return [{"t":k[0],"o":k[1],"h":k[2],"l":k[3],"c":k[4],"T":k[6]} for k in json.load(r)]
