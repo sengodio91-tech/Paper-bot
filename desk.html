@@ -347,7 +347,15 @@ function add(c,t,p){
   else { k[1]=Math.max(k[1],p); k[2]=Math.min(k[2],p); k[3]=p; }
   last[c]=p;
 }
-const sub=c=>ws.send(JSON.stringify({method:'subscribe',subscription:{type:'trades',coin:c}}));
+const bs=new Set();
+const sub=c=>{
+  if(!BN.includes(c)) return ws.send(JSON.stringify({method:'subscribe',subscription:{type:'trades',coin:c}}));
+  if(bs.has(c)) return; bs.add(c);
+  const go=()=>{const b=new WebSocket('wss://data-stream.binance.vision/ws/'+c.toLowerCase()+'usdt@aggTrade');
+    b.onmessage=e=>{const t=JSON.parse(e.data); add(c,t.T,+t.p)};
+    b.onclose=()=>setTimeout(go,2000)};
+  go();
+};
 function connect(){
   ws=new WebSocket('wss://api.hyperliquid.xyz/ws');
   ws.onopen=()=>coins.forEach(sub);
