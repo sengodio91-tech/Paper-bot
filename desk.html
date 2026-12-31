@@ -367,6 +367,7 @@ function add(c,t,p){
 }
 const bs=new Set();
 const sub=c=>{
+    if(CB.includes(c)) return cb(c,add);
   if(!BN.includes(c)) return ws.send(JSON.stringify({method:'subscribe',subscription:{type:'trades',coin:c}}));
   if(bs.has(c)) return; bs.add(c);
   const go=()=>{const b=new WebSocket('wss://data-stream.binance.vision/ws/'+c.toLowerCase()+'usdt@aggTrade');
