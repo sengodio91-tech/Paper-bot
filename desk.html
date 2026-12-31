@@ -606,3 +606,29 @@ async function tick(){
 tick(); setInterval(tick,3000);
 })();
 </script>
+<script>
+(()=>{
+const sec=document.createElement('section');
+sec.style.cssText='background:#0b0d14;font-family:ui-monospace,monospace;font-size:13px';
+const COINS=['ARB','kSHIB','HBAR','ANKR','ATH','VET','ARPA','RLC','RENDER','NKN','FET','POND','SUI','DOT','ATOM'];
+let busy=false;
+async function move(coin){try{
+  const n=Date.now(), k=await(await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'candleSnapshot',req:{coin,interval:'15m',startTime:n-10*9e5,endTime:n}})})).json();
+  return [coin,+k.at(-1).c/+k.at(-8).c-1,+k.at(-1).c];
+}catch(e){return null}}
+async function load(){
+  if(busy) return; busy=true;
+  if(!sec.isConnected){
+    const log=[...document.querySelectorAll('section')].find(x=>x.textContent.includes('bot.log'));
+    if(log) log.after(sec);
+  }
+  const all=(await Promise.all(COINS.map(move))).filter(Boolean).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+  sec.innerHTML=`<div class="row"><b style="color:#78a9ff">$ tail -f scan.log</b><small style="color:var(--g)">● ${new Date().toLocaleTimeString('el-GR')}</small></div>`+all.map(([c,m,price])=>{
+    const ok=Math.abs(m)>.005&&Math.abs(m)<.04, tag=!ok?'BLOCK':m>0?'BUY':'SELL', bg=!ok?'#6b7280':m>0?'#3b6ef5':'#8f5cf6';
+    return `<div style="display:flex;gap:8px;padding:5px 0"><span style="background:${bg};border-radius:4px;width:52px;text-align:center">${tag}</span><b>$${c}</b><span style="margin-left:auto;color:#6b7089">${price}</span><span style="width:62px;text-align:right;color:var(--${m>=0?'g':'r'})">${(m*100).toFixed(2)}%</span></div>`;
+  }).join('');
+  busy=false;
+}
+load(); setInterval(load,5000);
+})();
+</script>
