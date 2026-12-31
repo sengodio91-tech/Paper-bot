@@ -432,5 +432,36 @@ sec.onclick=()=>{n++;draw()};
  sec.nextElementSibling.style.display='none';
 V.style.cssText+=';font-size:30px;font-weight:900;border-radius:12px;padding:8px 0;width:140px;text-align:center';
 })();
+</script> <script>
+(()=>{
+const sec=document.createElement('section');
+sec.innerHTML='<h2>Φόρτωση…</h2><svg viewBox="0 0 340 130"></svg>';
+const title=sec.firstChild, svg=sec.lastChild;
+let old, pos=null;
+async function state(){try{
+  pos=(await(await fetch('https://raw.githubusercontent.com/sengodio91-tech/Paper-bot/main/state.json?t='+Date.now(),{cache:'no-store'})).json()).pos;
+}catch(e){}}
+async function draw(){try{
+  if(!old){
+    const h=[...document.querySelectorAll('h2')].find(h=>h.textContent.includes('1 δευτ. ('));
+    if(!h) return;
+    old=h.parentNode; old.after(sec); old.style.display='none';
+    sec.onclick=()=>{old.click();draw()};
+  }
+  const name=()=>old.firstChild.textContent.split(',')[0], coin=name(), n=Date.now();
+  const k=await(await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({type:'candleSnapshot',req:{coin,interval:'1m',startTime:n-45*6e4,endTime:n}})})).json();
+  if(coin!==name() || !k.length) return;
+  const e=pos&&pos.coin===coin?pos.entry:null;
+  const all=k.flatMap(c=>[+c.h,+c.l]).concat(e?[e]:[]);
+  const lo=Math.min(...all), hi=Math.max(...all), Y=v=>hi===lo?65:125-(v-lo)/(hi-lo)*120, w=340/k.length;
+  title.textContent=coin+', κεριά 1 λεπτού · '+k.at(-1).c;
+  svg.innerHTML=k.map((c,i)=>{
+    const x=i*w+w/2, f=+c.c>=+c.o?'var(--g)':'var(--r)';
+    return `<path stroke="${f}" d="M${x} ${Y(+c.h)}V${Y(+c.l)}"/><path stroke="${f}" stroke-width="${w*.7}" d="M${x} ${Y(+c.o)}V${Y(+c.c)+.8}"/>`;
+  }).join('')+(e?`<path stroke="var(--a)" stroke-dasharray="4" d="M0 ${Y(e)}H340"/>`:'');
+}catch(e){}}
+state(); setInterval(state,60000); setInterval(draw,3000);
+})();
 </script>
 
