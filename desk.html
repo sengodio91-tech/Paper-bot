@@ -570,7 +570,7 @@ async function load(){
       const ok=!i.halted&&i.tide&&i.skeptic;
       out+=row(hm(i.time),ok?'WAIT':'BLOCK',i.coin,ok?'…':'skip','#6b7089',why+' · '+(i.move*100).toFixed(2)+'%');
     }
-    out+=lines.slice(0,10).map(l=>{
+    out+=lines.filter(l=>['ARB','kSHIB','HBAR','ANKR','ATH','VET','ARPA','RLC','RENDER','NKN','FET','POND','SUI','DOT','ATOM'].includes(l.split(',')[1])).slice(0,10).map(l=>{
       const [t,coin,side,entry,exit,pnl]=l.split(','), win=+pnl>=0;
       return row(hm(t),win?'CLOSE':'STOP',coin,(win?'+$':'-$')+Math.abs(+pnl).toFixed(2),win?'#4be3a0':'#ff6b8b',side+' · '+(+entry)+' → '+(+(+exit).toPrecision(6)));
     }).join('');
