@@ -10,6 +10,10 @@ COST = 0.001                                  # υπόθεση: προμήθει
 STATE, JOURNAL = "state.json", "journal.csv"
 
 def candles(coin, interval, start_ms):
+        if coin in ("ANKR","ATH","VET","ARPA","RLC","NKN","POND"):
+        url = f"https://data-api.binance.vision/api/v3/klines?symbol={coin}USDT&interval={interval}&startTime={int(start_ms)}&limit=1000"
+        with urllib.request.urlopen(url, timeout=20) as r:
+            return [{"t":k[0],"o":k[1],"h":k[2],"l":k[3],"c":k[4],"T":k[6]} for k in json.load(r)]
     body = {"type":"candleSnapshot","req":{"coin":coin,"interval":interval,
             "startTime":int(start_ms),"endTime":int(time.time()*1000)}}
     req = urllib.request.Request("https://api.hyperliquid.xyz/info", json.dumps(body).encode(),
