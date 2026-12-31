@@ -548,4 +548,35 @@ async function load(){try{
 load(); setInterval(load,60000);
 })();
 </script>
-
+<script>
+(()=>{
+const sec=document.createElement('section');
+sec.style.cssText='background:#0b0d14;font-family:ui-monospace,monospace;font-size:13px';
+document.querySelector('.top').after(sec);
+const BG={BUY:'#3b6ef5',SELL:'#8f5cf6',CLOSE:'#2f9e5b',STOP:'#d6334c',BLOCK:'#6b7280',WAIT:'#a67c1a'};
+const row=(time,tag,coin,right,color,why)=>`<div style="padding:7px 0;border-bottom:1px solid #1d2030"><div style="display:flex;gap:8px;align-items:center"><span style="color:#6b7089">${time}</span><span style="background:${BG[tag]};border-radius:4px;width:52px;text-align:center;font-weight:700;font-size:11px;padding:2px 0">${tag}</span><b>$${coin}</b><span style="margin-left:auto;color:${color}">${right}</span></div><div style="color:#6b7089;margin-top:3px">↳ ${why}</div></div>`;
+const hm=t=>new Date(t).toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit',hour12:false});
+const get=f=>fetch('https://raw.githubusercontent.com/sengodio91-tech/Paper-bot/main/'+f+'?t='+Date.now(),{cache:'no-store'});
+async function load(){
+  document.querySelectorAll('section h2').forEach(h=>{if(h.textContent.startsWith('Agents'))h.parentNode.style.display='none'});
+  try{
+    const s=await(await get('state.json')).json(), i=s.info, p=s.pos;
+    const j=await get('journal.csv');
+    const lines=j.ok?(await j.text()).trim().split(/\r?\n/).slice(1).reverse():[];
+    let out='';
+    if(p) out+=row('τώρα',p.side>0?'BUY':'SELL',p.coin,'size 20%','#78a9ff',(p.side>0?'long':'short')+' από '+p.entry);
+    else if(i&&i.coin){
+      const why=i.halted?'ημερήσιο όριο ζημιάς':!i.tide?'κόντρα στην τάση':!i.skeptic?'αδύναμη ή υπερβολική κίνηση':'σήμα δεκτό, περιμένει';
+      const ok=!i.halted&&i.tide&&i.skeptic;
+      out+=row(hm(i.time),ok?'WAIT':'BLOCK',i.coin,ok?'…':'skip','#6b7089',why+' · '+(i.move*100).toFixed(2)+'%');
+    }
+    out+=lines.slice(0,10).map(l=>{
+      const [t,coin,side,entry,exit,pnl]=l.split(','), win=+pnl>=0;
+      return row(hm(t),win?'CLOSE':'STOP',coin,(win?'+$':'-$')+Math.abs(+pnl).toFixed(2),win?'#4be3a0':'#ff6b8b',side+' · '+(+entry)+' → '+(+(+exit).toPrecision(6)));
+    }).join('');
+    sec.innerHTML=`<div class="row"><b style="color:#78a9ff">$ tail -f bot.log</b><small>${lines.length} trades</small></div>`+out;
+  }catch(e){}
+}
+load(); setInterval(load,30000);
+})();
+</script>
