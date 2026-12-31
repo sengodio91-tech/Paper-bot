@@ -11,6 +11,24 @@ window.fetch=async(u,o)=>{
   return new Response(JSON.stringify(k.map(a=>({t:a[0],o:a[1],h:a[2],l:a[3],c:a[4],T:a[6]}))));
 };
 </script>
+<script>
+const CB=['ATH','NKN','POND'], cbs=new Set();
+const F1=window.fetch.bind(window);
+window.fetch=async(u,o)=>{
+  const q=String(u).includes('hyperliquid')&&o&&o.body?JSON.parse(o.body).req:null;
+  if(!q||!CB.includes(q.coin)) return F1(u,o);
+  const g=q.interval==='1m'?60:900, a=Math.floor(q.startTime/1000);
+  const k=await(await F1(`https://api.exchange.coinbase.com/products/${q.coin}-USD/candles?granularity=${g}&start=${a}&end=${Math.floor(Date.now()/1000)}`)).json();
+  return new Response(JSON.stringify(k.reverse().map(x=>({t:x[0]*1000,l:x[1],h:x[2],o:x[3],c:x[4]}))));
+};
+function cb(c,add){
+  if(cbs.has(c)) return; cbs.add(c);
+  const w=new WebSocket('wss://ws-feed.exchange.coinbase.com');
+  w.onopen=()=>w.send(JSON.stringify({type:'subscribe',product_ids:[c+'-USD'],channels:['matches','heartbeat']}));
+  w.onmessage=e=>{const m=JSON.parse(e.data); if(m.price&&m.time) add(c,Date.parse(m.time),+m.price)};
+  w.onclose=()=>{cbs.delete(c); setTimeout(()=>cb(c,add),2000)};
+}
+</script>
 <style>
 :root{color-scheme:dark;--bg:#14102a;--p:#1f1940;--l:#342c63;--t:#f1efff;--m:#a49dcc;--a:#ffc857;--g:#4be3a0;--r:#ff6b8b;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 *{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--t);font:14px system-ui,sans-serif;max-width:480px;margin:auto;padding:12px}
