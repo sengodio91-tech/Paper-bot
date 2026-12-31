@@ -641,3 +641,22 @@ setInterval(()=>{
   });
 },1000);
 </script>
+<script>
+(()=>{
+const feed=document.createElement('div');
+let n=0;
+setInterval(()=>{
+  const all=[...document.querySelectorAll('section')];
+  const log=all.find(s=>s.textContent.includes('bot.log')), scan=all.find(s=>s.textContent.includes('scan.log'));
+  if(!log||!scan) return;
+  scan.style.display='none';
+  if(!feed.isConnected) log.append(feed);
+  const rows=[...scan.children].slice(1);
+  if(!rows.length) return;
+  const r=rows[n++%rows.length].cloneNode(true);
+  r.insertAdjacentHTML('afterbegin',`<span style="color:#6b7089">${new Date().toLocaleTimeString('el-GR',{hour12:false})}</span>`);
+  feed.prepend(r);
+  while(feed.children.length>15) feed.lastChild.remove();
+},1000);
+})();
+</script>
