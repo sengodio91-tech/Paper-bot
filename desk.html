@@ -580,3 +580,29 @@ async function load(){
 load(); setInterval(load,30000);
 })();
 </script>
+<script>
+(()=>{
+const sec=document.createElement('section');
+sec.style.cssText='background:#0b0d14;font-family:ui-monospace,monospace';
+let pos=null, seen=0, busy=false;
+async function tick(){
+  if(busy) return; busy=true;
+  try{
+    if(!sec.isConnected){
+      const log=[...document.querySelectorAll('section')].find(x=>x.textContent.includes('tail -f'));
+      if(log) log.before(sec);
+    }
+    if(Date.now()-seen>30000){
+      pos=(await(await fetch('https://raw.githubusercontent.com/sengodio91-tech/Paper-bot/main/state.json?t='+Date.now(),{cache:'no-store'})).json()).pos;
+      seen=Date.now();
+    }
+    const time=new Date().toLocaleTimeString('el-GR');
+    if(!pos){sec.innerHTML=`<b style="color:var(--g)">● LIVE</b> <small>${time}</small><div>Χωρίς ανοιχτή θέση</div>`;return}
+    const n=Date.now(), k=await(await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'candleSnapshot',req:{coin:pos.coin,interval:'1m',startTime:n-6e5,endTime:n}})})).json();
+    const now=+k.at(-1).c, g=pos.size*(pos.side*(now/pos.entry-1)-.001);
+    sec.innerHTML=`<b style="color:var(--g)">● LIVE</b> <small>${time}</small><div class="row"><span>${pos.coin} ${pos.side>0?'LONG':'SHORT'} · ${now}</span><b style="font-size:24px;color:var(--${g>=0?'g':'r'})">${g>=0?'+':''}${g.toFixed(2)}$</b></div><small>είσοδος ${pos.entry} · stop ${+(pos.entry*(1-pos.side*.02)).toPrecision(4)} · στόχος ${+(pos.entry*(1+pos.side*.04)).toPrecision(4)}</small>`;
+  }catch(e){}finally{busy=false}
+}
+tick(); setInterval(tick,3000);
+})();
+</script>
