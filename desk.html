@@ -660,3 +660,32 @@ setInterval(()=>{
 },1000);
 })();
 </script>
+<style>
+#duo{display:flex;gap:8px;margin-top:10px}
+#duo>section{width:58%;flex:none;margin:0;padding:6px;min-width:0}
+#duo select,#duo button{min-width:0;padding:6px 2px!important;font-size:11px!important}
+#duo>section b{font-size:11px}
+#duoR{flex:1;min-width:0;position:relative}
+#duoR>div{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px}
+#duoR section{margin:0;padding:6px;font-size:10px!important}
+#duoR section:last-child{flex:1;min-height:0;overflow:auto}
+#duoR div{flex-wrap:wrap;column-gap:4px!important}
+#duoR small,#duoR b,#duoR span{font-size:10px!important}
+#duoR .row>b{font-size:16px!important}
+</style>
+<script>
+(()=>{
+const t=setInterval(()=>{
+  const all=[...document.querySelectorAll('section')];
+  const chart=all.find(s=>s.querySelector('select')&&s.querySelector('button'));
+  const live=all.find(s=>s.textContent.includes('● LIVE'));
+  const log=all.find(s=>s.textContent.includes('bot.log'));
+  if(!chart||!live||!log) return;
+  clearInterval(t);
+  const duo=document.createElement('div'), right=document.createElement('div'), col=document.createElement('div');
+  duo.id='duo'; right.id='duoR';
+  document.querySelector('.top').after(duo);
+  col.append(live,log); right.append(col); duo.append(chart,right);
+},500);
+})();
+</script>
