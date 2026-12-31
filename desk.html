@@ -526,4 +526,26 @@ setInterval(()=>{
 },10000);
 })();
 </script>
+<script>
+(()=>{
+const sec=document.createElement('section');
+document.querySelector('.top').after(sec);
+async function load(){try{
+  const s=await(await fetch('https://raw.githubusercontent.com/sengodio91-tech/Paper-bot/main/state.json?t='+Date.now(),{cache:'no-store'})).json();
+  const i=s.info, p=s.pos;
+  if(!i||!i.coin){sec.innerHTML='<h2>Agents</h2><small>Χωρίς δεδομένα</small>';return}
+  const dir=i.side>0?'BUY':'SELL';
+  const rows=[
+    ['Scanner',dir],
+    ['Tide',i.tide?dir:'BLOCK'],
+    ['Skeptic',i.skeptic?dir:'BLOCK'],
+    ['Risk',i.halted?'BLOCK':'OK'],
+    ['Trader',p?(p.side>0?'BUY ':'SELL ')+p.coin:(!i.tide||!i.skeptic||i.halted?'BLOCK':'WAIT')]
+  ];
+  const color=v=>v.startsWith('BUY')||v==='OK'?'var(--g)':v.startsWith('SELL')||v==='BLOCK'?'var(--r)':'var(--a)';
+  sec.innerHTML='<h2>Agents · '+i.coin+'</h2>'+rows.map(([n,v])=>`<div class="row" style="padding:4px 0"><span>${n}</span><b style="color:${color(v)};border:1px solid;border-radius:8px;padding:2px 10px">${v}</b></div>`).join('');
+}catch(e){}}
+load(); setInterval(load,60000);
+})();
+</script>
 
