@@ -18,6 +18,7 @@ COST = 0.001                                  # υπόθεση: προμήθει
 STATE, JOURNAL = "state.json", "journal.csv"
 
 def candles(coin, interval, start_ms):
+        if coin in ("ATH","NKN","POND"): return coinbase(coin, interval, start_ms)
     if coin in BINANCE:
         url = f"https://data-api.binance.vision/api/v3/klines?symbol={coin}USDT&interval={interval}&startTime={int(start_ms)}&limit=1000"
         with urllib.request.urlopen(url, timeout=20) as r:
