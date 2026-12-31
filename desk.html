@@ -464,4 +464,54 @@ async function draw(){try{
 state(); setInterval(state,60000); setInterval(draw,3000);
 })();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+(()=>{
+const sec=document.createElement('section');
+sec.innerHTML='<div class="row"><select></select><b></b></div><div class="row" style="margin:8px 0"><button>1λ</button><button>15λ</button><button>Γραμμή</button></div><div style="height:260px"></div>';
+const [top,bar,box]=sec.children, sel=top.firstChild, price=top.lastChild, [b1,b15,bl]=bar.children;
+[sel,b1,b15,bl].forEach(e=>e.style.cssText='flex:1;background:var(--l);color:var(--t);border:0;border-radius:8px;padding:8px;font-size:14px');
+document.querySelector('.top').after(sec);
+const L=LightweightCharts;
+const ch=L.createChart(box,{autoSize:true,layout:{background:{color:'transparent'},textColor:'#a49dcc'},grid:{vertLines:{color:'#2a2450'},horzLines:{color:'#2a2450'}},timeScale:{timeVisible:true,borderVisible:false},rightPriceScale:{borderVisible:false}});
+const candle=ch.addCandlestickSeries({upColor:'#4be3a0',downColor:'#ff6b8b',borderVisible:false,wickUpColor:'#4be3a0',wickDownColor:'#ff6b8b'});
+const line=ch.addAreaSeries({lineColor:'#8f72ff',topColor:'#8f72ff66',bottomColor:'#8f72ff00',visible:false});
+const avg=ch.addLineSeries({color:'#ffc857',lineWidth:1,priceLineVisible:false,lastValueVisible:false});
+let tf=1, isLine=false, entry=null, pos=null, fit=true;
+function mark(){b1.style.outline=tf===1?'2px solid #ffc857':'';b15.style.outline=tf===15?'2px solid #ffc857':''}
+async function state(){try{
+  const s=await(await fetch('https://raw.githubusercontent.com/sengodio91-tech/Paper-bot/main/state.json?t='+Date.now(),{cache:'no-store'})).json();
+  pos=s.pos;
+  const list=[...new Set([...(pos?[pos.coin]:[]),...Object.keys(s.info?.scores||{})])];
+  list.filter(c=>![...sel.options].some(o=>o.value===c)).forEach(c=>sel.add(new Option(c,c)));
+}catch(e){}}
+async function draw(){
+  document.querySelectorAll('section h2').forEach(h=>{if(/1 δευτ|1 λεπτού/.test(h.textContent))h.parentNode.style.display='none'});
+  const coin=sel.value, t=tf; if(!coin) return;
+  try{
+    const n=Date.now(), r=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'candleSnapshot',req:{coin,interval:t+'m',startTime:n-120*t*6e4,endTime:n}})});
+    const k=(await r.json()).sort((a,b)=>a.t-b.t);
+    if(coin!==sel.value||t!==tf||!k.length) return;
+    const off=new Date().getTimezoneOffset()*60;
+    const d=k.map(c=>({time:c.t/1000-off,open:+c.o,high:+c.h,low:+c.l,close:+c.c}));
+    const last=d.at(-1).close, p=Math.min(8,Math.max(2,4-Math.floor(Math.log10(last))));
+    [candle,line,avg].forEach(s=>s.applyOptions({priceFormat:{type:'price',precision:p,minMove:10**-p}}));
+    candle.setData(d);
+    line.setData(d.map(c=>({time:c.time,value:c.close})));
+    let e=d[0].close;
+    avg.setData(d.map(c=>({time:c.time,value:e+=(c.close-e)*2/21})));
+    if(entry){candle.removePriceLine(entry);entry=null}
+    if(pos&&pos.coin===coin) entry=candle.createPriceLine({price:pos.entry,color:'#ffc857',lineStyle:2,title:'είσοδος'});
+    price.textContent=last;
+    if(fit){ch.timeScale().fitContent();fit=false}
+  }catch(e){price.textContent='χωρίς δεδομένα'}
+}
+const redo=()=>{fit=true;mark();draw()};
+sel.onchange=redo;
+b1.onclick=()=>{tf=1;redo()};
+b15.onclick=()=>{tf=15;redo()};
+bl.onclick=()=>{isLine=!isLine;line.applyOptions({visible:isLine});candle.applyOptions({visible:!isLine});bl.textContent=isLine?'Κεριά':'Γραμμή'};
+mark(); state().then(draw); setInterval(state,60000); setInterval(draw,3000);
+})();
+</script>
 
