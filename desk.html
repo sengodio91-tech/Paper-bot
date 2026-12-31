@@ -506,7 +506,7 @@ async function draw(){
     if(fit){ch.timeScale().fitContent();fit=false}
   }catch(e){price.textContent='χωρίς δεδομένα'}
 }
-const redo=()=>{fit=true;mark();draw()};
+const redo=()=>{fit=true;ch.priceScale('right').applyOptions({autoScale:true});mark();draw()};
 sel.onchange=redo;
 b1.onclick=()=>{tf=1;redo()};
 b15.onclick=()=>{tf=15;redo()};
