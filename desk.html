@@ -707,32 +707,41 @@ const t=setInterval(()=>{
 </style>
 <script>
 (()=>{
-const src=[...document.querySelectorAll('canvas')].find(c=>c.parentNode.querySelector('#web'));
-if(!src) return;
-const mask='radial-gradient(circle closest-side at 50% 49.3%,transparent 63%,#000 64%)';
-src.style.maskImage=src.style.webkitMaskImage=mask;
-const cv=document.createElement('canvas'), S=190;
-cv.width=cv.height=S*2;
-cv.style.cssText=`position:fixed;left:0;top:0;width:${S}px;height:${S}px;opacity:.45;pointer-events:none;z-index:99`;
+const old=[...document.querySelectorAll('canvas')].find(c=>c.parentNode.querySelector('#web'));
+if(old) old.style.display='none';
+const cv=document.createElement('canvas'), x=cv.getContext('2d');
+cv.style.cssText='position:fixed;left:0;top:0;pointer-events:none;z-index:99;opacity:.5';
 document.body.append(cv);
-const x=cv.getContext('2d');
-let px=0, py=100, tx=200, ty=300, angle=0, last=0;
+let W,H;
+const size=()=>{const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;cv.style.width=W+'px';cv.style.height=H+'px';x.setTransform(r,0,0,r,0,0)};
+size(); addEventListener('resize',size);
+let px=80,py=200,a=0,tx=250,ty=400,rest=0,last=0;
+const spot=l=>[px+Math.cos(a+l.d)*46+Math.cos(a)*9,py+Math.sin(a+l.d)*46+Math.sin(a)*9];
+const legs=[];
+[1,-1].forEach(side=>[.55,1.15,1.85,2.55].forEach((d,j)=>{const l={d:d*side,side,g:(j+(side>0?0:1))%2,t:1};[l.x,l.y]=spot(l);legs.push(l)}));
+const line=(p,w)=>{x.lineWidth=w;x.beginPath();p.forEach(q=>x.lineTo(q[0],q[1]));x.stroke()};
+const oval=(f,r1,r2,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(px+Math.cos(a)*f,py+Math.sin(a)*f,r1,r2,a,0,7);x.fill()};
 (function walk(ms){
   const dt=Math.min((ms-last)/1000||0,.05); last=ms;
-  const dx=tx-px, dy=ty-py, d=Math.hypot(dx,dy);
-  if(d<10){tx=Math.random()*(innerWidth-S); ty=Math.random()*(innerHeight-S)}
+  if(rest>0) rest-=dt;
+  else if(Math.hypot(tx-px,ty-py)<30){tx=30+Math.random()*(W-60);ty=60+Math.random()*(H-120);rest=1+Math.random()*2}
   else{
-    px+=dx/d*60*dt; py+=dy/d*60*dt;
-    const want=Math.atan2(dy,dx)-Math.PI/2;
-    angle+=Math.atan2(Math.sin(want-angle),Math.cos(want-angle))*.05;
+    const e=Math.atan2(ty-py,tx-px)-a, turn=Math.atan2(Math.sin(e),Math.cos(e));
+    a+=Math.max(-1.5*dt,Math.min(1.5*dt,turn));
+    px+=Math.cos(a)*35*dt; py+=Math.sin(a)*35*dt;
   }
-  const s=src.width/340;
-  x.clearRect(0,0,S*2,S*2);
-  x.save();
-  x.beginPath(); x.arc(S,S,S,0,7); x.clip();
-  x.drawImage(src,75*s,53*s,190*s,190*s,0,0,S*2,S*2);
-  x.restore();
-  cv.style.transform=`translate(${px}px,${py}px) rotate(${angle}rad)`;
+  x.clearRect(0,0,W,H);
+  x.lineCap=x.lineJoin='round';
+  for(const l of legs){
+    const [ix,iy]=spot(l);
+    if(l.t>=1&&Math.hypot(ix-l.x,iy-l.y)>15&&!legs.some(o=>o.g!==l.g&&o.t<1)){l.t=0;l.fx=l.x;l.fy=l.y;l.nx=ix+Math.cos(a)*7;l.ny=iy+Math.sin(a)*7}
+    if(l.t<1){l.t=Math.min(1,l.t+dt/.17);l.x=l.fx+(l.nx-l.fx)*l.t;l.y=l.fy+(l.ny-l.fy)*l.t}
+    const up=l.t<1?Math.sin(l.t*Math.PI)*7:0;
+    const hip=[px+Math.cos(a+l.d)*8,py+Math.sin(a+l.d)*8], foot=[l.x,l.y-up];
+    const knee=[(hip[0]+l.x)/2+Math.cos(a+l.d)*7,(hip[1]+l.y)/2+Math.sin(a+l.d)*7-12-up];
+    x.strokeStyle='#8a5a38'; line([hip,knee],4); line([knee,foot],2.2);
+  }
+  oval(-14,15,12,'#4a2e1f'); oval(4,10,8,'#6b4430'); oval(14,5,5,'#2a1a10');
   requestAnimationFrame(walk);
 })(0);
 })();
