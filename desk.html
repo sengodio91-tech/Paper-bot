@@ -705,3 +705,35 @@ const t=setInterval(()=>{
 <style>
 #duo>section>.row:first-child b::before{content:'$'}
 </style>
+<script>
+(()=>{
+const src=[...document.querySelectorAll('canvas')].find(c=>c.parentNode.querySelector('#web'));
+if(!src) return;
+const mask='radial-gradient(circle closest-side at 50% 49.3%,transparent 63%,#000 64%)';
+src.style.maskImage=src.style.webkitMaskImage=mask;
+const cv=document.createElement('canvas'), S=190;
+cv.width=cv.height=S*2;
+cv.style.cssText=`position:fixed;left:0;top:0;width:${S}px;height:${S}px;opacity:.45;pointer-events:none;z-index:99`;
+document.body.append(cv);
+const x=cv.getContext('2d');
+let px=0, py=100, tx=200, ty=300, angle=0, last=0;
+(function walk(ms){
+  const dt=Math.min((ms-last)/1000||0,.05); last=ms;
+  const dx=tx-px, dy=ty-py, d=Math.hypot(dx,dy);
+  if(d<10){tx=Math.random()*(innerWidth-S); ty=Math.random()*(innerHeight-S)}
+  else{
+    px+=dx/d*60*dt; py+=dy/d*60*dt;
+    const want=Math.atan2(dy,dx)-Math.PI/2;
+    angle+=Math.atan2(Math.sin(want-angle),Math.cos(want-angle))*.05;
+  }
+  const s=src.width/340;
+  x.clearRect(0,0,S*2,S*2);
+  x.save();
+  x.beginPath(); x.arc(S,S,S,0,7); x.clip();
+  x.drawImage(src,75*s,53*s,190*s,190*s,0,0,S*2,S*2);
+  x.restore();
+  cv.style.transform=`translate(${px}px,${py}px) rotate(${angle}rad)`;
+  requestAnimationFrame(walk);
+})(0);
+})();
+</script>
