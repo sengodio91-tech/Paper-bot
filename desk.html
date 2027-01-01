@@ -191,7 +191,7 @@ let W=0,H=0;
     const q=[hip,q1,q2,foot];
     seg.forEach(([m,j],n)=>{const v=q[n+1].clone().sub(q[n]);m.position.copy(q[n]).addScaledVector(v,.5);m.scale.y=v.length();m.quaternion.setFromUnitVectors(up,v.normalize());j.position.copy(q[n])});
     const gap=holding?5:11;
-    claw.forEach((c,n)=>{const s=n?1:-1;c.position.set(foot.x+s*gap,foot.y-4,foot.z+5);c.rotation.z=s*(holding?-.7:.5)});
+    claw.forEach((c,n)=>{c.visible=false;
     d.visible=holding; d.position.set(foot.x,foot.y-7,80);
     if(p>=.9&&.9>l.last) count=count>=42?1:count+1;
     l.last=p;
