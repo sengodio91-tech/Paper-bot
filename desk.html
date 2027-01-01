@@ -199,7 +199,8 @@ let W=0,H=0;
   pile.forEach((c,n)=>{c.visible=count>n;c.position.set(cx+((n*5)%14-6.5)*9,cy-106+Math.floor(n/14)*8,60)});
   label.textContent=$('bal').textContent;
   label.style.left=cx+'px'; label.style.top=(b.bottom-14)+'px';
-  R.render(sc,cam); requestAnimationFrame(anim);
+  R.render(sc,cam);
+requestAnimationFrame(anim);
 })(0);
 })();
 </script>
