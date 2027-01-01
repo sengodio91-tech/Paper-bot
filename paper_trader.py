@@ -81,6 +81,24 @@ def check_exit(s):
             s["pos"] = None; return
         if k["T"] < time.time()*1000: p["checked"] = k["T"] + 1
 
+def checks(s, info):
+    rows = []
+    if os.path.exists(JOURNAL):
+        with open(JOURNAL, encoding="utf-8") as f: rows = list(csv.reader(f))[1:]
+    today = datetime.now(timezone.utc).date().isoformat()
+    fees = sum(r[0].startswith(today) for r in rows) * s["balance"]*MARGIN*LEVERAGE*COST
+    last = float(rows[-1][6]) if rows else START
+    return {
+        "Scanner": len(info["scores"]) >= 10,
+        "Tide": bool(info.get("tide")),
+        "Skeptic": bool(info.get("skeptic")),
+        "Sizer": 0 < info["size"]*(STOP+COST) <= s["balance"]*0.025,
+        "Trader": s["pos"] is None,
+        "Risk": not info["halted"],
+        "Diary": abs(last - s["balance"]) < 0.01,
+        "Fee": fees < s["day_start"]*0.01,
+    }
+
 def step(s):
     today = datetime.now(timezone.utc).date().isoformat()
     if s["day"] != today: s["day"], s["day_start"] = today, s["balance"]
@@ -88,13 +106,16 @@ def step(s):
     halted = s["balance"] <= s["day_start"]*(1-DAY_LIMIT)
     d, info = decide()
     info.update(halted=halted, size=s["balance"]*MARGIN*LEVERAGE)
+    info["checks"] = checks(s, info)
     s["info"] = info
-    if d and not halted and not s["pos"]:
+    if d and all(info["checks"].values()):
         coin, side = d
         price = float(candles(coin, "1m", time.time()*1000 - 600_000)[-1]["c"])
         s["pos"] = {"coin":coin,"side":side,"entry":price,"size":info["size"],
                     "checked":(int(time.time()//60)+1)*60000}
         print(f"  Trader: εικονικό {'LONG' if side>0 else 'SHORT'} {coin} @ {price}")
+    failed = [n for n, ok in info["checks"].items() if not ok]
+    print(f"  Έλεγχοι που δεν πέρασαν: {', '.join(failed) or 'κανένας'}")
     print(f"  Υπόλοιπο: {s['balance']:.2f}$ | θέση: {s['pos']['coin'] if s['pos'] else '-'}")
 
 def main():
