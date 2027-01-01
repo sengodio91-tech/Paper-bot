@@ -745,3 +745,10 @@ document.body.append(cv);
 })(0);
 })();
 </script>
+<script>
+setInterval(()=>{
+  const duo=document.getElementById('duo');
+  const spider=[...document.querySelectorAll('section')].find(s=>s.firstChild&&s.firstChild.tagName==='CANVAS'&&s.firstChild.style.height==='280px');
+  if(duo&&spider&&duo.previousElementSibling!==spider) duo.before(spider);
+},1000);
+</script>
