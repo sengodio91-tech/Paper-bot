@@ -200,3 +200,41 @@ const up=new T.Vector3(0,1,0), V=(x,y,z)=>new T.Vector3(x,y,z), ease=t=>t*t*(3-2
 })(0);
 })();
 </script>
+<script>
+(()=>{
+const NS='http://www.w3.org/2000/svg', svg=$('web');
+const why=document.createElement('div');
+why.style.cssText='text-align:center;font-size:11px;min-height:28px';
+svg.after(why);
+const make=r=>{const c=document.createElementNS(NS,'circle');c.setAttribute('r',r);return c};
+const glow=make(13), dot=make(6), ring=make(26);
+glow.setAttribute('fill','#d97757'); glow.setAttribute('opacity','.35');
+dot.setAttribute('fill','#ffd2bd');
+ring.setAttribute('fill','none'); ring.setAttribute('stroke','#ff6b8b'); ring.setAttribute('stroke-width','4');
+const pos=i=>[170+112*Math.cos(i*.785-1.571),145+112*Math.sin(i*.785-1.571)];
+const REASON=['λίγα δεδομένα','κόντρα στην τάση','κίνηση εκτός ορίων 0,5% έως 4%','πολύ μεγάλη θέση','υπάρχει ανοιχτή θέση','ημερήσιο όριο ζημιάς','το ημερολόγιο δεν συμφωνεί','πολλές προμήθειες σήμερα'];
+const place=(c,p)=>{c.setAttribute('cx',p[0]);c.setAttribute('cy',p[1])};
+let start=0;
+(function run(ms){
+  requestAnimationFrame(run);
+  const checks=S&&S.info&&S.info.checks;
+  if(!checks) return;
+  if(!ring.isConnected) svg.append(ring,glow,dot);
+  const stop=NAMES.findIndex(n=>!checks[n]);
+  const last=0>stop?7:stop;
+  if(!start) start=ms;
+  const t=(ms-start)/700;
+  if(t>last+4){start=ms;return}
+  const i=Math.min(Math.floor(t),last), f=Math.min(1,t-i);
+  const a=pos(i), b=pos(Math.min(i+1,last));
+  const p=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+  place(glow,p); place(dot,p);
+  const here=t>=last, bad=here&&stop>=0;
+  place(ring,pos(last));
+  ring.setAttribute('opacity',bad?Math.abs(Math.sin(ms/200)):0);
+  dot.setAttribute('fill',bad?'#ff6b8b':'#ffd2bd');
+  why.style.color=here?(bad?'#ff6b8b':'#4be3a0'):'#a49dcc';
+  why.textContent=here?(bad?NAMES[stop]+': '+REASON[stop]:'Πέρασαν και οι 8'):'Ελέγχει: '+NAMES[i];
+})(0);
+})();
+</script>
