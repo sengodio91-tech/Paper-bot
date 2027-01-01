@@ -147,7 +147,7 @@ const sc=new T.Scene(), cam=new T.OrthographicCamera(0,1,0,-1,1,1000); cam.posit
 const home=$('spider'); home.style.visibility='hidden';
 sc.add(new T.HemisphereLight(0xcfd8ff,0x1a0f08,.9));
 const li=new T.DirectionalLight(0xfff0dd,1); li.position.set(-1,1,1); sc.add(li);
-const mat=c=>new T.MeshPhongMaterial({color:c,shininess:40}), skin=mat(0x3a241a), joint=mat(0x8a5a38), eye=mat(0x050302), ball=new T.SphereGeometry(1,24,18);
+const mat=c=>new T.MeshPhongMaterial({color:c,shininess:40}), skin=mat(0xd97757), joint=mat(0xbd5d3a), eye=mat(0x141413), ball=new T.SphereGeometry(1,24,18);
 const orb=(p,m,x,y,z,a,b,c)=>{const o=new T.Mesh(ball,m);o.position.set(x,y,z);o.scale.set(a,b,c);p.add(o);return o};
 const body=new T.Group(); sc.add(body);
 orb(body,skin,0,20,30,22,30,20); orb(body,skin,0,-14,38,16,17,14); [-6,6].forEach(x=>orb(body,eye,x,-24,52,3.5,3.5,3.5));
@@ -155,7 +155,7 @@ const h=[];
 for(let i=400;i--;){const u=Math.random()*6.283,v=Math.acos(2*Math.random()-1),x=Math.sin(v)*Math.cos(u),y=Math.sin(v)*Math.sin(u),z=Math.cos(v);h.push(22*x,20+30*y,30+20*z,28*x,20+37*y,30+26*z)}
 const hg=new T.BufferGeometry();
 hg.setAttribute('position',new T.Float32BufferAttribute(h,3));
-body.add(new T.LineSegments(hg,new T.LineBasicMaterial({color:0xb08560})));
+body.add(new T.LineSegments(hg,new T.LineBasicMaterial({color:0xf2b49b})));
 const tc=document.createElement('canvas'); tc.width=tc.height=64;
 const tx=tc.getContext('2d'); tx.fillStyle='#ffc857'; tx.beginPath(); tx.arc(32,32,30,0,7); tx.fill();
 tx.fillStyle='#3a241a'; tx.font='bold 44px sans-serif'; tx.textAlign='center'; tx.fillText('$',32,48);
