@@ -294,4 +294,30 @@ const glow=(px,py,r,c1,c2)=>{const g=x.createRadialGradient(px,py,0,px,py,r);g.a
 })(0);
 })();
 </script>
-  
+  <script>
+(()=>{
+const box=document.createElement('div');
+box.style.cssText='text-align:center;font:800 28px system-ui;color:#ffc857';
+$('spider').after(box);
+let d=null,k=0,price=null;
+async function get(){
+  try{d=await(await fetch(RAW+'state.json?t='+Date.now(),{cache:'no-store'})).json()}catch(e){}
+  try{price=d.pos?(await candles(d.pos.coin,1,10)).at(-1).c:null}catch(e){price=null}
+}
+function show(){
+  [...document.body.children].forEach(e=>{if(e.style.transform==='translateX(-50%)')e.style.display='none'});
+  if(!d) return;
+  const t='$'+(d.balance+(d.pos&&price?pnl(d.pos,price):0)).toFixed(2);
+  box.textContent=t; $('bal').textContent=t;
+  $('closed').textContent='κλεισμένα: $'+d.balance.toFixed(2);
+}
+function think(){
+  const i=d&&d.info, all=Object.entries(i&&i.scores||{});
+  if(!all.length) return;
+  const [c,m]=all[k++%all.length];
+  $('think').innerHTML=`<b style="font-size:18px">${c}</b> <span style="color:${col(m>=0)}">${pct(m)}</span><br>${Math.abs(m)>.005&&.04>Math.abs(m)?'Μέσα στα όρια':'Εκτός ορίων'}`;
+}
+get().then(()=>{show();think()});
+setInterval(get,15000); setInterval(show,2000); setInterval(think,3000);
+})();
+</script>
