@@ -364,3 +364,28 @@ function think(){
 get().then(think); setInterval(get,30000); setInterval(think,4000);
 })();
 </script>
+<script>
+(()=>{
+const wrap=document.createElement('div');
+const items=[...document.body.children].filter(e=>['DIV','SECTION'].includes(e.tagName)&&e.style.position!=='fixed');
+document.body.prepend(wrap); wrap.append(...items);
+const btn=document.createElement('button');
+btn.style.cssText='position:fixed;right:12px;bottom:24px;z-index:200;flex:none;width:52px;height:52px;border-radius:50%;font-size:22px;background:#d97757';
+document.body.append(btn);
+let mini=true;
+function fit(){
+  const overlays=[...document.body.children].filter(e=>e.tagName==='CANVAS');
+  overlays.forEach(c=>c.style.opacity=mini?.35:.92);
+  btn.textContent=mini?'🔍':'▦';
+  if(!mini){wrap.style.cssText='';document.body.style.cssText='';return}
+  document.body.style.cssText='max-width:none;padding:0;overflow:hidden;height:100vh';
+  wrap.style.cssText='position:absolute;top:0;left:0;width:900px;column-count:2;column-gap:10px;padding:8px;transform-origin:0 0';
+  [...wrap.children].forEach(e=>e.style.breakInside='avoid');
+  const s=Math.min(innerWidth/900,innerHeight/wrap.offsetHeight);
+  wrap.style.transform=`scale(${s})`;
+  wrap.style.left=(innerWidth-900*s)/2+'px';
+}
+btn.onclick=()=>{mini=!mini;scrollTo(0,0);fit()};
+fit(); setInterval(fit,3000); addEventListener('resize',fit);
+})();
+</script>
