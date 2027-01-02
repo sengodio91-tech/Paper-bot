@@ -389,3 +389,24 @@ btn.onclick=()=>{mini=!mini;scrollTo(0,0);fit()};
 fit(); setInterval(fit,3000); addEventListener('resize',fit);
 })();
 </script>
+<style>
+section{position:relative}
+.zb{position:absolute!important;right:4px;top:4px;z-index:5;flex:none!important;width:28px;height:28px;padding:0!important;border-radius:50%;background:rgba(217,119,87,.85)!important;font-size:13px!important}
+.zoomed{position:fixed!important;inset:0!important;z-index:300!important;max-height:none!important;margin:0!important;border-radius:0!important;overflow:auto!important;padding:64px 12px 40px!important;font-size:16px!important}
+.zoomed>.zb{position:fixed!important;top:60px;right:12px;width:44px;height:44px;font-size:20px!important}
+.zoomed #chart{height:60vh!important}
+</style>
+<script>
+document.querySelectorAll('section').forEach(card=>{
+  if(card.querySelector('#spider')) return;
+  const b=document.createElement('button');
+  b.className='zb'; b.textContent='🔍';
+  b.onclick=e=>{
+    e.stopPropagation();
+    b.textContent=card.classList.toggle('zoomed')?'✕':'🔍';
+    dispatchEvent(new Event('resize'));
+  };
+  const add=()=>{if(b.parentNode!==card) card.append(b)};
+  add(); new MutationObserver(add).observe(card,{childList:true});
+});
+</script>
