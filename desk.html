@@ -321,3 +321,46 @@ get().then(()=>{show();think()});
 setInterval(get,15000); setInterval(show,2000); setInterval(think,3000);
 })();
 </script>
+<script>
+(()=>{
+const A=$('think').closest('section'), B=$('moves').closest('section');
+[A,B].forEach(s=>{[...s.children].forEach(e=>e.style.display='none');s.style.cssText='flex:none;max-height:none'});
+A.parentNode.style.cssText='position:static;flex-direction:column';
+const head=t=>`<h2 style="font-size:14px">${t}</h2>`;
+A.insertAdjacentHTML('beforeend',head('💭 Τι σκέφτονται')+'<div></div>');
+B.insertAdjacentHTML('beforeend',head('📡 Κίνηση τώρα')+'<div style="position:relative"></div>');
+const talk=A.lastChild, board=B.lastChild, tiles={};
+const hue=c=>COINS.indexOf(c)*47%360;
+const badge=c=>`<b style="flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:hsl(${hue(c)} 70% 45%)">${c.replace('k','')[0]}</b>`;
+let data=[],n=0;
+async function get(){
+  const got=await Promise.all(COINS.map(async c=>{try{const p=(await candles(c,15,30)).map(x=>+x.c);return{c,p,m:p.at(-1)/p.at(-8)-1}}catch(e){return null}}));
+  data=got.filter(Boolean).sort((a,b)=>Math.abs(b.m)-Math.abs(a.m));
+  data.forEach((d,i)=>{
+    let t=tiles[d.c];
+    if(!t){t=tiles[d.c]=document.createElement('div');t.style.cssText='position:absolute;width:32%;height:74px;border-radius:12px;padding:5px;transition:all 1s';board.append(t)}
+    const lo=Math.min(...d.p),hi=Math.max(...d.p),up=d.m>=0,ok=Math.abs(d.m)>.005&&.04>Math.abs(d.m);
+    const line=d.p.map((v,k)=>`${k*100/(d.p.length-1)},${22-(v-lo)/(hi-lo||1)*20}`).join(' ');
+    t.style.left=(i%3)*34+'%'; t.style.top=Math.floor(i/3)*80+'px';
+    t.style.background=up?'rgba(75,227,160,.12)':'rgba(255,107,139,.12)';
+    t.style.border='1px solid '+(ok?col(up):'transparent');
+    t.innerHTML=`<div style="display:flex;gap:5px;align-items:center">${badge(d.c)}<b>${d.c}</b></div><svg viewBox="0 0 100 24" preserveAspectRatio="none" style="height:22px"><polyline fill="none" stroke="${col(up)}" stroke-width="2" points="${line}"/></svg><div style="text-align:right;font-weight:800;color:${col(up)}">${pct(d.m)}</div>`;
+  });
+  board.style.height=Math.ceil(data.length/3)*80+'px';
+}
+function think(){
+  if(!data.length) return;
+  const d=data[n++%data.length], a=Math.abs(d.m);
+  const why=a>=.04?'Έτρεξε πολύ, δεν το κυνηγάω.':.005>=a?'Κοιμάται, περιμένω.':d.m>0?'Ανεβαίνει μέσα στα όρια. Υποψήφιο long.':'Πέφτει μέσα στα όρια. Υποψήφιο short.';
+  const row=document.createElement('div');
+  row.style.cssText='display:flex;gap:8px;padding:8px;margin-top:6px;border-radius:14px 14px 14px 4px;background:#2d2456';
+  row.innerHTML=badge(d.c)+`<div><b>${d.c} ${pct(d.m)}</b><br><span></span></div>`;
+  [...talk.children].forEach(e=>e.style.opacity=(+e.style.opacity||1)*.55);
+  talk.prepend(row);
+  while(talk.children.length>3) talk.lastChild.remove();
+  const out=row.querySelector('span'); let i=0;
+  const type=setInterval(()=>{out.textContent=why.slice(0,++i);if(i>=why.length)clearInterval(type)},35);
+}
+get().then(think); setInterval(get,30000); setInterval(think,4000);
+})();
+</script>
