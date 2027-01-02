@@ -238,3 +238,47 @@ let start=0;
 })(0);
 })();
 </script>
+<script>
+(()=>{
+const svg=$('web'), cv=document.createElement('canvas'), x=cv.getContext('2d');
+if(svg.nextElementSibling&&svg.nextElementSibling.tagName==='DIV') svg.nextElementSibling.style.display='none';
+svg.style.display='none'; svg.after(cv); cv.style.height='290px';
+const REASON=['λίγα δεδομένα','κόντρα στην τάση','κίνηση εκτός ορίων','μεγάλη θέση','ανοιχτή θέση','όριο ζημιάς','λάθος ημερολόγιο','πολλές προμήθειες'];
+const stars=[...Array(60)].map(()=>[Math.random(),Math.random(),Math.random()*6]);
+const disc=(px,py,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(px,py,r,0,7);x.fill()};
+(function draw(ms){
+  requestAnimationFrame(draw);
+  const W=cv.clientWidth,H=290,r=devicePixelRatio||1;
+  if(!W) return;
+  if(cv.width!==Math.round(W*r)){cv.width=Math.round(W*r);cv.height=H*r}
+  x.setTransform(r,0,0,r,0,0); x.clearRect(0,0,W,H); x.textAlign='center';
+  stars.forEach(([a,b,p])=>{x.globalAlpha=.25+.5*Math.abs(Math.sin(ms/900+p));disc(a*W,b*H,1,'#fff')});
+  x.globalAlpha=1;
+  const cx=W/2, cy=H/2-14, rx=W/2-26, ry=100;
+  x.strokeStyle='#4a3f86'; x.lineWidth=1; x.beginPath(); x.ellipse(cx,cy,rx,ry,0,0,7); x.stroke();
+  const sun=x.createRadialGradient(cx,cy,4,cx,cy,48+Math.sin(ms/500)*4);
+  sun.addColorStop(0,'#ffd2bd'); sun.addColorStop(.4,'#d97757'); sun.addColorStop(1,'rgba(217,119,87,0)');
+  disc(cx,cy,52,sun);
+  x.fillStyle='#fff'; x.font='800 13px system-ui'; x.fillText(S?.pos?.coin||S?.info?.coin||'',cx,cy+5);
+  const ck=S&&S.info&&S.info.checks;
+  const stop=ck?NAMES.findIndex(n=>!ck[n]):-1, last=0>stop?7:stop;
+  const t=(ms/650)%(last+5), i=Math.min(Math.floor(t),last), f=Math.min(1,t-i), here=t>=last;
+  const pos=n=>{const a=n*.785-1.571+ms/9000;return[cx+rx*Math.cos(a),cy+ry*Math.sin(a)]};
+  NAMES.forEach((name,n)=>{
+    const [px,py]=pos(n), c=!ck?'#6b62a8':ck[name]?'#4be3a0':'#ff6b8b';
+    const on=ck&&n===i, size=15+Math.sin(ms/400+n)*1.5+(on?3:0);
+    x.shadowColor=c; x.shadowBlur=on?22:8;
+    disc(px,py,size,c); x.shadowBlur=0;
+    disc(px,py,size-3,'#14102a');
+    x.fillStyle='#fff'; x.font='14px system-ui'; x.fillText(ICON[n],px,py+5);
+    x.font='10px system-ui'; x.fillText(name,px,py+size+11);
+  });
+  if(!ck) return;
+  const a=pos(i), b=pos(Math.min(i+1,last));
+  for(let k=0;8>k;k++){const g=Math.max(0,f-k*.06);x.globalAlpha=1-k/8;disc(a[0]+(b[0]-a[0])*g,a[1]+(b[1]-a[1])*g-19,4-k*.4,'#ffd2bd')}
+  x.globalAlpha=1; x.font='11px system-ui';
+  x.fillStyle=here?(0>stop?'#4be3a0':'#ff6b8b'):'#a49dcc';
+  x.fillText(here?(0>stop?'Πέρασαν και οι 8':NAMES[stop]+': '+REASON[stop]):'Ελέγχει: '+NAMES[i],cx,H-6);
+})(0);
+})();
+</script>
